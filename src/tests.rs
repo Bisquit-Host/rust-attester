@@ -77,7 +77,7 @@ async fn postgres_security_and_assertion_flow() {
     let url = std::env::var("TEST_DATABASE_URL").expect("Set TEST_DATABASE_URL");
     let admin = sqlx::PgPool::connect(&url).await.unwrap();
     let schema = format!("attester_test_{}", rand::random::<u64>());
-    sqlx::query(&format!("CREATE SCHEMA {schema}"))
+    sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema}")))
         .execute(&admin)
         .await
         .unwrap();
@@ -387,7 +387,7 @@ async fn postgres_security_and_assertion_flow() {
 
     store.test_pool().close().await;
     restarted.test_pool().close().await;
-    sqlx::query(&format!("DROP SCHEMA {schema} CASCADE"))
+    sqlx::query(sqlx::AssertSqlSafe(format!("DROP SCHEMA {schema} CASCADE")))
         .execute(&admin)
         .await
         .unwrap();
